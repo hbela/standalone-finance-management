@@ -1,6 +1,6 @@
 # Encrypted Export — Design
 
-**Status:** Approved 2026-05-16, awaiting implementation under M7.8.
+**Status:** Approved 2026-05-16. Implemented 2026-12-29 (M7.8); on-device verification still owed.
 **Crypto choices (settled 2026-05-16):**
 - KDF: **Argon2id** (interactive parameters)
 - Symmetric cipher: **XSalsa20-Poly1305** (`crypto_secretbox`)
@@ -39,7 +39,7 @@ Only offered when the SQLite database is empty (i.e., fresh install before any s
 5. If schema version > current app understands → block with "Update the app and try again".
 6. If schema version < current → run forward migrations (none yet; rely on inline DDL re-bootstrap).
 7. Wipe SQLite, then bulk-insert every table from the decrypted payload inside a single transaction.
-8. Restart the app to re-bootstrap React Query caches.
+8. Invalidate the root React Query key so every screen reloads (no app restart needed).
 
 ## 3. File format (binary)
 
@@ -149,7 +149,7 @@ We deliberately **do not** include:
 
 - `apps/mobile/src/services/export/format.ts` — binary header read/write, magic/version validation. Pure, unit-tested with synthetic buffers.
 - `apps/mobile/src/services/export/crypto.ts` — thin wrapper around `react-native-libsodium`: `deriveKey(passphrase, salt, params)`, `encryptPayload(plaintext, key)`, `decryptPayload(ciphertext, nonce, key)`. Pure where the binding allows; everything async because libsodium init is.
-- `apps/mobile/src/services/export/snapshot.ts` — `buildSnapshot(db)` and `applySnapshot(db, snapshot)`. The applier wraps everything in a single `db.transaction()`.
+- `apps/mobile/src/services/export/snapshot.ts` — `buildSnapshot(db)` and `applySnapshot(db, snapshot)`. The applier wraps everything in a single `db.transaction()`. The Drizzle expo-sqlite driver runs transactions synchronously, so the callback must never be `async`: it would commit before its queries ran.
 - `apps/mobile/src/services/export/index.ts` — `exportEncryptedBackup({ db, passphrase, now })` and `restoreEncryptedBackup({ db, passphrase, fileBytes })`. Returns the file bytes and consumes them.
 - `apps/mobile/src/screens/SettingsScreen.tsx` — "Backup & restore" section: export button, restore button, danger copy.
 - `apps/mobile/src/screens/OnboardingScreen.tsx` — "Restore from backup" link on the connect-bank screen, only when the SQLite is empty.

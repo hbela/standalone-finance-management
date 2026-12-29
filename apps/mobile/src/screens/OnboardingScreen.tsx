@@ -10,10 +10,12 @@ import {
 
 import { AddAccountDialog } from "../components/AddAccountDialog";
 import { ImportCsvDialog } from "../components/ImportCsvDialog";
+import { RestoreBackupDialog } from "../components/RestoreBackupDialog";
 import { Screen } from "../components/Screen";
 import { SectionTitle } from "../components/SectionTitle";
 import { banks } from "../data/mockFinance";
 import type { Bank } from "../data/types";
+import { isWebFallbackStorageEnabled } from "../db/webFallbackStore";
 import { useFinance } from "../state/FinanceContext";
 import { useFinanceTheme, type FinanceTheme } from "../theme";
 
@@ -26,13 +28,20 @@ const setupSteps = [
 export function OnboardingScreen() {
   const theme = useFinanceTheme();
   const styles = React.useMemo(() => createStyles(theme), [theme]);
-  const { accounts, settings } = useFinance();
+  const { accounts, isLoading, liabilities, settings, transactions } = useFinance();
   const country = settings.country;
   const currency = settings.baseCurrency;
   const [addAccountVisible, setAddAccountVisible] = useState(false);
   const [importCsvVisible, setImportCsvVisible] = useState(false);
+  const [restoreVisible, setRestoreVisible] = useState(false);
   const [selectedBank, setSelectedBank] = useState<Bank | null>(null);
   const [selectedAccountId, setSelectedAccountId] = useState<string | undefined>();
+  const canRestore =
+    !isWebFallbackStorageEnabled() &&
+    !isLoading &&
+    accounts.length === 0 &&
+    transactions.length === 0 &&
+    liabilities.length === 0;
   const countryName = country === "HU" ? "Hungary" : "France";
   const availableBanks = banks.filter((bank) => bank.country === countryName);
   const defaultCurrency = selectedBank?.supportedCurrencies[0] ?? currency;
@@ -69,6 +78,11 @@ export function OnboardingScreen() {
           <Text variant="bodyMedium" style={styles.muted}>
             Country, base currency, and locale live in Settings. Connect a bank below with CSV import or manual entry.
           </Text>
+          {canRestore ? (
+            <Button icon="backup-restore" mode="outlined" onPress={() => setRestoreVisible(true)}>
+              Restore from backup
+            </Button>
+          ) : null}
         </Card.Content>
       </Card>
 
@@ -122,6 +136,11 @@ export function OnboardingScreen() {
         visible={importCsvVisible}
         onDismiss={() => setImportCsvVisible(false)}
         initialAccountId={selectedAccountId}
+      />
+      <RestoreBackupDialog
+        visible={restoreVisible}
+        onDismiss={() => setRestoreVisible(false)}
+        onRestored={() => undefined}
       />
     </Screen>
   );

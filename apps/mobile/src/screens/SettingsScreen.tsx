@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button, Card, Chip, HelperText, List, SegmentedButtons, Text, TextInput } from "react-native-paper";
 
 import type { AppColorTheme, BankConnectionReturn } from "../../App";
+import { BackupSection } from "../components/BackupSection";
 import { Screen } from "../components/Screen";
 import { SectionTitle } from "../components/SectionTitle";
 import { StateCard } from "../components/StateCard";
@@ -161,6 +162,8 @@ export function SettingsScreen({
       ) : (
         <LocalBankConnectionSection />
       )}
+
+      <BackupSection />
 
       <SectionTitle title="Categories" action={`${categories.length} active`} />
       <Card mode="contained" style={styles.card}>
