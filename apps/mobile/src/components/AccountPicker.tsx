@@ -25,6 +25,7 @@ export function AccountPicker({ accounts, value, onChange }: AccountPickerProps)
       {accounts.map((account) => (
         <Chip
           key={account.id}
+          accessibilityLabel={`Account: ${formatAccountLabel(account, duplicateNames)}`}
           compact
           selected={value === account.id}
           onPress={() => onChange(account.id)}

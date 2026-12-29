@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { ScrollView, StyleSheet } from "react-native";
 import { useQueryClient } from "@tanstack/react-query";
-import { Button, Dialog, HelperText, Portal, Text, TextInput } from "react-native-paper";
+import { Button, Dialog, Portal, Text } from "react-native-paper";
 
+import { HelperText } from "./HelperText";
+import { TextInput } from "./TextInput";
 import { ensureMirrorDatabaseReady } from "../db/client";
 import { hasUserData, restoreEncryptedBackup } from "../services/export";
 import { pickBackupFile } from "../services/export/backupFiles";
@@ -136,7 +138,7 @@ export function RestoreBackupDialog({ visible, onDismiss, onRestored }: RestoreB
                 ) : null}
               </>
             ) : null}
-            <HelperText accessibilityLiveRegion="polite" type="error" visible={error !== null}>
+            <HelperText type="error" visible={error !== null}>
               {error}
             </HelperText>
           </ScrollView>

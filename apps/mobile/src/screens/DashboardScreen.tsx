@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, Card, Chip, Divider, List, ProgressBar, Text } from "react-native-paper";
+import { Button, Card, Divider, List, ProgressBar, Text } from "react-native-paper";
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 
+import { InfoChip } from "../components/InfoChip";
 import { AddAccountDialog } from "../components/AddAccountDialog";
 import { EditAccountDialog } from "../components/EditAccountDialog";
 import { MetricCard } from "../components/MetricCard";
@@ -126,13 +127,12 @@ export function DashboardScreen() {
                   {formatMoney(forecast.endingBalance, asCurrency(forecast.currency))}
                 </Text>
               </View>
-              <Chip
-                compact
+              <InfoChip
                 icon={forecastDelta >= 0 ? "trending-up" : "trending-down"}
                 style={forecastDelta >= 0 ? styles.forecastUpChip : styles.forecastDownChip}
               >
                 {`${forecastDelta >= 0 ? "+" : ""}${formatMoney(forecastDelta, asCurrency(forecast.currency))}`}
-              </Chip>
+              </InfoChip>
             </View>
             <Text variant="bodyMedium" style={styles.forecastCopy}>
               Today {formatMoney(forecast.startingBalance, asCurrency(forecast.currency))} . expected{" "}
@@ -171,12 +171,12 @@ export function DashboardScreen() {
                   )}
                 />
                 <View style={styles.streamMetaRow}>
-                  <Chip compact icon={stream.confidence === "high" ? "check-circle-outline" : "help-circle-outline"}>
+                  <InfoChip icon={stream.confidence === "high" ? "check-circle-outline" : "help-circle-outline"}>
                     {stream.confidence} confidence
-                  </Chip>
-                  {stream.confirmedAt ? <Chip compact icon="check">Confirmed</Chip> : null}
+                  </InfoChip>
+                  {stream.confirmedAt ? <InfoChip icon="check">Confirmed</InfoChip> : null}
                   {!stream.confirmedAt ? (
-                    <Button
+                    <Button accessibilityLabel={`Confirm ${stream.employerName}`}
                       compact
                       mode="contained-tonal"
                       icon="check"
@@ -185,7 +185,7 @@ export function DashboardScreen() {
                       Confirm
                     </Button>
                   ) : null}
-                  <Button
+                  <Button accessibilityLabel={`Archive ${stream.employerName}`}
                     compact
                     mode="outlined"
                     icon="archive-outline"
@@ -193,7 +193,7 @@ export function DashboardScreen() {
                   >
                     Archive
                   </Button>
-                  <Button
+                  <Button accessibilityLabel={`Dismiss ${stream.employerName}`}
                     compact
                     mode="text"
                     icon="close"
@@ -234,10 +234,10 @@ export function DashboardScreen() {
                   )}
                 />
                 <View style={styles.streamMetaRow}>
-                  <Chip compact icon={profile.confidence === "high" ? "check-circle-outline" : "help-circle-outline"}>
+                  <InfoChip icon={profile.confidence === "high" ? "check-circle-outline" : "help-circle-outline"}>
                     {profile.confidence} confidence
-                  </Chip>
-                  <Button
+                  </InfoChip>
+                  <Button accessibilityLabel={`Archive ${profile.category}`}
                     compact
                     mode="outlined"
                     icon="archive-outline"
@@ -245,7 +245,7 @@ export function DashboardScreen() {
                   >
                     Archive
                   </Button>
-                  <Button
+                  <Button accessibilityLabel={`Dismiss ${profile.category}`}
                     compact
                     mode="text"
                     icon="close"
@@ -267,6 +267,9 @@ export function DashboardScreen() {
           {reconciliations.map((reconciliation, index) => (
             <View key={reconciliation.account.id}>
               <List.Item
+                accessibilityLabel={`${reconciliation.account.name}, ${formatMoney(reconciliation.account.currentBalance, reconciliation.account.currency)}, ${reconciliation.account.source.replace("_", " ")}`}
+                accessibilityHint="Opens this account for editing"
+                accessibilityRole="button"
                 title={reconciliation.account.name}
                 description={reconciliation.account.lastSyncedAt ?? "Manual balance"}
                 onPress={() => {
@@ -291,13 +294,13 @@ export function DashboardScreen() {
                 )}
               />
               <View style={styles.reconciliationRow}>
-                <Chip compact icon={reconciliation.isBalanced ? "check-circle-outline" : "alert-circle-outline"}>
+                <InfoChip icon={reconciliation.isBalanced ? "check-circle-outline" : "alert-circle-outline"}>
                   {reconciliation.isProviderSnapshot
                     ? "Bank snapshot"
                     : reconciliation.isBalanced
                       ? "Reconciled"
                       : "Needs reconciliation"}
-                </Chip>
+                </InfoChip>
                 <Text variant="bodySmall" style={reconciliation.isBalanced ? styles.muted : styles.warningText}>
                   Ledger {formatMoney(reconciliation.computedBalance, reconciliation.account.currency)}
                 </Text>
@@ -322,12 +325,13 @@ export function DashboardScreen() {
             {exposure.map((item) => (
               <View key={`${item.currency}-${item.amount}`} style={styles.exposureRow}>
                 <View style={styles.exposureLabel}>
-                  <Chip compact>{item.currency}</Chip>
+                  <InfoChip>{item.currency}</InfoChip>
                   <Text variant="bodyMedium">{formatMoney(item.amount, item.currency)}</Text>
                 </View>
                 <View style={styles.exposureValue}>
                   <Text variant="labelLarge">{formatMoney(item.baseAmount, settings.baseCurrency)}</Text>
                   <ProgressBar
+                    accessibilityLabel={`${item.currency} share of total exposure`}
                     progress={Math.min(Math.abs(item.baseAmount) / exposureDenominator, 1)}
                     color={theme.colors.primary}
                   />
@@ -480,6 +484,7 @@ function createStyles(theme: FinanceTheme) {
   forecastHeader: {
     alignItems: "center",
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "space-between"
   },
   forecastLabel: {

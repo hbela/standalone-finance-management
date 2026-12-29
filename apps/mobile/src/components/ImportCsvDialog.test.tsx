@@ -26,12 +26,10 @@ jest.mock("react-native-paper", () => {
         { accessibilityRole: "button", disabled, onPress },
         React.createElement(Text, null, children)
       ),
-    Checkbox: ({ onPress, status }: { onPress?: () => void; status: string }) =>
-      React.createElement(
-        Pressable,
-        { accessibilityRole: "checkbox", onPress },
-        React.createElement(Text, null, status)
-      ),
+    Checkbox: {
+      Item: ({ label, onPress }: { label: string; onPress?: () => void }) =>
+        React.createElement(Pressable, { accessibilityRole: "checkbox", onPress }, createText(label))
+    },
     Chip: ({ children, onPress }: { children: React.ReactNode; onPress?: () => void }) =>
       React.createElement(Pressable, { accessibilityRole: "button", onPress }, createText(children)),
     Dialog,

@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, Card, HelperText, Text } from "react-native-paper";
+import { Button, Card, Text } from "react-native-paper";
 
+import { HelperText } from "./HelperText";
 import { isWebFallbackStorageEnabled } from "../db/webFallbackStore";
 import { useFinanceTheme, type FinanceTheme } from "../theme";
 import { ExportBackupDialog } from "./ExportBackupDialog";

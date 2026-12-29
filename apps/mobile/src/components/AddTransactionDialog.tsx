@@ -1,9 +1,13 @@
 import React, { useEffect, useMemo } from "react";
 import { useForm } from "@tanstack/react-form";
 import { ScrollView, StyleSheet, View } from "react-native";
-import { Button, Checkbox, Chip, Dialog, HelperText, Portal, SegmentedButtons, Text, TextInput } from "react-native-paper";
+import { Button, Chip, Dialog, Portal, Text } from "react-native-paper";
 import { z } from "zod";
 
+import { HelperText } from "./HelperText";
+import { LabeledCheckbox } from "./LabeledCheckbox";
+import { SegmentedButtons } from "./SegmentedButtons";
+import { TextInput } from "./TextInput";
 import { AccountPicker } from "./AccountPicker";
 import { transactionTypeOptions } from "../data/categories";
 import type { TransactionType } from "../data/types";
@@ -153,7 +157,7 @@ export function AddTransactionDialog({ visible, onDismiss }: AddTransactionDialo
             </form.Field>
             <form.Field name="type">
               {(field) => (
-                <SegmentedButtons
+                <SegmentedButtons groupLabel="Type"
                   value={field.state.value}
                   onValueChange={(value) => field.handleChange(value as TransactionType)}
                   buttons={transactionTypeOptions.slice(0, 4)}
@@ -166,6 +170,7 @@ export function AddTransactionDialog({ visible, onDismiss }: AddTransactionDialo
                   {categories.map((category) => (
                     <Chip
                       key={category.id}
+                      accessibilityLabel={`Category: ${category.name}`}
                       selected={field.state.value === category.name}
                       onPress={() => field.handleChange(category.name)}
                       compact
@@ -178,13 +183,7 @@ export function AddTransactionDialog({ visible, onDismiss }: AddTransactionDialo
             </form.Field>
             <form.Field name="isRecurring">
               {(field) => (
-                <View style={styles.checkRow}>
-                  <Checkbox
-                    status={field.state.value ? "checked" : "unchecked"}
-                    onPress={() => field.handleChange(!field.state.value)}
-                  />
-                  <Text variant="bodyMedium">Mark as recurring</Text>
-                </View>
+                <LabeledCheckbox checked={field.state.value} label="Mark as recurring" onChange={field.handleChange} />
               )}
             </form.Field>
           </ScrollView>
@@ -216,10 +215,5 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 8
-  },
-  checkRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: 6
   }
 });

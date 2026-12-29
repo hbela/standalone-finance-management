@@ -1,8 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Button, Card, Chip, HelperText, List, SegmentedButtons, Text, TextInput } from "react-native-paper";
+import { Button, Card, List, Text } from "react-native-paper";
 
+import { HelperText } from "../components/HelperText";
+import { InfoChip } from "../components/InfoChip";
+import { SegmentedButtons } from "../components/SegmentedButtons";
+import { TextInput } from "../components/TextInput";
 import type { AppColorTheme, BankConnectionReturn } from "../../App";
 import { BackupSection } from "../components/BackupSection";
 import { Screen } from "../components/Screen";
@@ -92,6 +96,7 @@ export function SettingsScreen({
             <Text variant="labelLarge">Color theme</Text>
             <SegmentedButtons
               buttons={colorThemeButtons}
+              groupLabel="Color theme"
               onValueChange={(value) => onColorThemeChange(value as AppColorTheme)}
               value={colorTheme}
             />
@@ -101,6 +106,7 @@ export function SettingsScreen({
             <Text variant="labelLarge">Country</Text>
             <SegmentedButtons
               buttons={countryButtons}
+              groupLabel="Country"
               onValueChange={(value) => {
                 clearError();
                 const nextCountry = value as Country;
@@ -115,6 +121,7 @@ export function SettingsScreen({
             <Text variant="labelLarge">Base currency</Text>
             <SegmentedButtons
               buttons={currencyButtons}
+              groupLabel="Base currency"
               onValueChange={(value) => {
                 clearError();
                 setBaseCurrency(value as Currency);
@@ -201,14 +208,14 @@ export function SettingsScreen({
           </HelperText>
           <View style={styles.categoryGrid}>
             {categories.map((category) => (
-              <Chip
+              <InfoChip
                 key={category.id}
-                compact
+                closeIconAccessibilityLabel={`Remove category ${category.name}`}
                 icon={category.isDefault ? "lock-outline" : "tag-outline"}
                 onClose={category.isDefault ? undefined : () => archiveCategory(category.name)}
               >
                 {category.name}
-              </Chip>
+              </InfoChip>
             ))}
           </View>
         </Card.Content>
@@ -253,9 +260,9 @@ function AuthenticatedBankConnectionSection({
             <StateCard title="Bank connection action failed" detail={bankConnection.error} tone="error" />
           ) : null}
           {bankConnection.tokens ? (
-            <Chip compact icon="shield-key-outline">
+            <InfoChip icon="shield-key-outline">
               {formatTinkBridgeTokenChip(bankConnection.tokens)}
-            </Chip>
+            </InfoChip>
           ) : null}
           <View style={styles.actionRow}>
             <Button

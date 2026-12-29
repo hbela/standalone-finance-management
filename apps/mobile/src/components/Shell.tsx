@@ -1,6 +1,6 @@
 import React from "react";
-import { StyleSheet, View } from "react-native";
-import { BottomNavigation, IconButton, Text } from "react-native-paper";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { BottomNavigation, Icon, IconButton, Text } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import type { AppColorTheme, AppTab, AppThemeMode, BankConnectionReturn } from "../../App";
@@ -66,6 +66,8 @@ export function Shell({
   themeMode
 }: ShellProps) {
   const theme = useFinanceTheme();
+  // Keep the header to one line each at the default size, but let enlarged text wrap.
+  const headerLines = useWindowDimensions().fontScale > 1 ? undefined : 1;
   const styles = React.useMemo(() => createStyles(theme), [theme]);
   const renderScene = React.useCallback(({ route }: { route: { key: AppTab } }) => {
     switch (route.key) {
@@ -96,19 +98,13 @@ export function Shell({
       <View style={styles.header}>
         <View style={styles.brand}>
           <View style={styles.brandIcon}>
-            <IconButton
-              accessibilityLabel="Finance cockpit"
-              icon="chart-donut"
-              iconColor={theme.colors.onPrimaryContainer}
-              size={24}
-              style={styles.brandIconButton}
-            />
+            <Icon color={theme.colors.onPrimaryContainer} size={24} source="chart-donut" />
           </View>
           <View style={styles.headerText}>
-            <Text numberOfLines={1} variant="headlineSmall" style={styles.title}>
+            <Text accessibilityRole="header" numberOfLines={headerLines} variant="headlineSmall" style={styles.title}>
               Finance cockpit
             </Text>
-            <Text numberOfLines={1} variant="titleSmall" style={styles.kicker}>
+            <Text numberOfLines={headerLines} variant="titleSmall" style={styles.kicker}>
               Standalone multi-currency management
             </Text>
           </View>
@@ -168,9 +164,6 @@ function createStyles(theme: ReturnType<typeof useFinanceTheme>) {
     height: 52,
     justifyContent: "center",
     width: 52
-  },
-  brandIconButton: {
-    margin: 0
   },
   headerText: {
     flex: 1,

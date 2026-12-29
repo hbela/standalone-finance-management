@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { ScrollView, StyleSheet } from "react-native";
-import { Button, Dialog, HelperText, Portal, Text, TextInput } from "react-native-paper";
+import { Button, Dialog, Portal, Text } from "react-native-paper";
 
+import { HelperText } from "./HelperText";
+import { TextInput } from "./TextInput";
 import { ensureMirrorDatabaseReady } from "../db/client";
 import { exportEncryptedBackup } from "../services/export";
 import { shareBackupFile } from "../services/export/backupFiles";
@@ -104,7 +106,7 @@ export function ExportBackupDialog({ visible, onDismiss, onExported }: ExportBac
             <HelperText type="error" visible={confirmation.length > 0 && !matches}>
               The passphrases do not match.
             </HelperText>
-            <HelperText accessibilityLiveRegion="polite" type="error" visible={error !== null}>
+            <HelperText type="error" visible={error !== null}>
               {error}
             </HelperText>
           </ScrollView>

@@ -18,7 +18,7 @@ export function MetricCard({ label, value, helper, tone = "neutral" }: MetricCar
 
   return (
     <Card mode="contained" style={[styles.card, isProminent && styles.primary]}>
-      <Card.Content>
+      <Card.Content accessible>
         <Text variant="labelMedium" style={[styles.label, isProminent && styles.onPrimary]}>
           {label}
         </Text>

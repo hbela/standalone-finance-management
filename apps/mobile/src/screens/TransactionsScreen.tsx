@@ -1,8 +1,10 @@
 import React, { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, Card, Chip, Divider, List, Searchbar, SegmentedButtons, Text } from "react-native-paper";
+import { Button, Card, Divider, List, Searchbar, Text } from "react-native-paper";
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 
+import { InfoChip } from "../components/InfoChip";
+import { SegmentedButtons } from "../components/SegmentedButtons";
 import { AddTransactionDialog } from "../components/AddTransactionDialog";
 import { EditTransactionDialog } from "../components/EditTransactionDialog";
 import { ImportCsvDialog } from "../components/ImportCsvDialog";
@@ -104,12 +106,13 @@ export function TransactionsScreen() {
       {error ? <StateCard title="Finance action failed" detail={error} tone="error" /> : null}
 
       <Searchbar
+        accessibilityLabel="Search transactions"
         placeholder="Search merchant, category, note"
         value={query}
         onChangeText={setQuery}
         style={styles.search}
       />
-      <SegmentedButtons value={filter} onValueChange={setFilter} buttons={filterOptions} />
+      <SegmentedButtons groupLabel="Show" value={filter} onValueChange={setFilter} buttons={filterOptions} />
 
       <View style={styles.titleRow}>
         <SectionTitle title="Unified Ledger" action={`${visibleTransactions.length} items`} />
@@ -148,16 +151,16 @@ export function TransactionsScreen() {
               />
               <View style={styles.metaRow}>
                 {subscription.category ? (
-                  <Chip compact icon="tag-outline">
+                  <InfoChip icon="tag-outline">
                     {subscription.category}
-                  </Chip>
+                  </InfoChip>
                 ) : null}
-                <Chip compact icon={subscription.confidence === "high" ? "check-circle-outline" : "help-circle-outline"}>
+                <InfoChip icon={subscription.confidence === "high" ? "check-circle-outline" : "help-circle-outline"}>
                   {subscription.confidence} confidence
-                </Chip>
-                {subscription.confirmedAt ? <Chip compact icon="check">Confirmed</Chip> : null}
+                </InfoChip>
+                {subscription.confirmedAt ? <InfoChip icon="check">Confirmed</InfoChip> : null}
                 {!subscription.confirmedAt ? (
-                  <Button
+                  <Button accessibilityLabel={`Confirm ${subscription.merchant}`}
                     compact
                     mode="contained-tonal"
                     icon="check"
@@ -166,7 +169,7 @@ export function TransactionsScreen() {
                     Confirm
                   </Button>
                 ) : null}
-                <Button
+                <Button accessibilityLabel={`Archive ${subscription.merchant}`}
                   compact
                   mode="outlined"
                   icon="archive-outline"
@@ -174,7 +177,7 @@ export function TransactionsScreen() {
                 >
                   Archive
                 </Button>
-                <Button
+                <Button accessibilityLabel={`Dismiss ${subscription.merchant}`}
                   compact
                   mode="text"
                   icon="close"
@@ -213,10 +216,10 @@ export function TransactionsScreen() {
                 )}
               />
               <View style={styles.metaRow}>
-                <Chip compact icon="tag-outline">
+                <InfoChip icon="tag-outline">
                   {candidate.category}
-                </Chip>
-                <Button
+                </InfoChip>
+                <Button accessibilityLabel={`Review ${candidate.merchant}`}
                   compact
                   mode="outlined"
                   icon="eye-outline"
@@ -224,10 +227,10 @@ export function TransactionsScreen() {
                 >
                   Review
                 </Button>
-                <Button compact mode="contained-tonal" icon="check" onPress={() => void confirmRecurringCandidate(candidate)}>
+                <Button accessibilityLabel={`Mark recurring ${candidate.merchant}`} compact mode="contained-tonal" icon="check" onPress={() => void confirmRecurringCandidate(candidate)}>
                   Mark recurring
                 </Button>
-                <Button
+                <Button accessibilityLabel={`Dismiss ${candidate.merchant}`}
                   compact
                   mode="text"
                   icon="close"
@@ -246,6 +249,9 @@ export function TransactionsScreen() {
           {visibleTransactions.map((transaction, index) => (
             <View key={transaction.id}>
               <List.Item
+                accessibilityLabel={`${transaction.merchant}, ${formatSignedMoney(transaction.amount, transaction.currency)}, ${transaction.category}, ${transaction.postedAt}`}
+                accessibilityHint="Opens this transaction for editing"
+                accessibilityRole="button"
                 title={transaction.merchant}
                 description={`${transaction.category} . ${transaction.postedAt}`}
                 onPress={() => {
@@ -268,13 +274,13 @@ export function TransactionsScreen() {
                 )}
               />
               <View style={styles.metaRow}>
-                <Chip compact icon="bank">
+                <InfoChip icon="bank">
                   {transaction.source.replace("_", " ")}
-                </Chip>
-                {transaction.isRecurring ? <Chip compact icon="repeat">Recurring</Chip> : null}
-                {transaction.transferMatchId ? <Chip compact icon="swap-horizontal">Matched transfer</Chip> : null}
-                {transaction.isExcludedFromReports ? <Chip compact icon="eye-off">Excluded</Chip> : null}
-                {transaction.notes ? <Chip compact icon="note-text-outline">Notes</Chip> : null}
+                </InfoChip>
+                {transaction.isRecurring ? <InfoChip icon="repeat">Recurring</InfoChip> : null}
+                {transaction.transferMatchId ? <InfoChip icon="swap-horizontal">Matched transfer</InfoChip> : null}
+                {transaction.isExcludedFromReports ? <InfoChip icon="eye-off">Excluded</InfoChip> : null}
+                {transaction.notes ? <InfoChip icon="note-text-outline">Notes</InfoChip> : null}
               </View>
               {index < visibleTransactions.length - 1 ? <Divider /> : null}
             </View>

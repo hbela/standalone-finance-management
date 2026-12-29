@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { Button, Card, Chip, Dialog, Divider, List, Portal, ProgressBar, Text } from "react-native-paper";
 
+import { InfoChip } from "../components/InfoChip";
+import { PressableCard } from "../components/PressableCard";
 import { AddLiabilityDialog } from "../components/AddLiabilityDialog";
 import { EditLiabilityDialog } from "../components/EditLiabilityDialog";
 import { Screen } from "../components/Screen";
@@ -81,9 +83,17 @@ export function DebtsScreen() {
                 : 0;
 
             return (
-              <Card
+              <PressableCard
                 key={liability.id}
-                mode="contained"
+                accessibilityLabel={[
+                  liability.name,
+                  liability.institution,
+                  `${liability.rateType} rate, ${liability.interestRate}% interest`,
+                  `outstanding ${formatMoney(liability.outstandingBalance, liability.currency)}`,
+                  `payment ${formatMoney(liability.paymentAmount, liability.currency)}`,
+                  `next due ${liability.nextDueDate}`,
+                  `${Math.round(Math.max(progress, 0) * 100)}% paid off`
+                ].join(", ")}
                 onPress={() => {
                   clearError();
                   setSelectedLiability(liability);
@@ -100,9 +110,9 @@ export function DebtsScreen() {
                         {liability.institution}
                       </Text>
                     </View>
-                    <Chip compact icon={liability.rateType === "fixed" ? "lock" : "chart-line"}>
+                    <InfoChip icon={liability.rateType === "fixed" ? "lock" : "chart-line"}>
                       {liability.rateType}
-                    </Chip>
+                    </InfoChip>
                   </View>
 
                   <View style={styles.balanceRow}>
@@ -141,7 +151,7 @@ export function DebtsScreen() {
                     />
                   </View>
                 </Card.Content>
-              </Card>
+              </PressableCard>
             );
           })}
         </View>
@@ -226,6 +236,7 @@ function LinkPaymentDialog({
                   {liabilities.map((liability) => (
                     <Chip
                       key={liability.id}
+                      accessibilityLabel={`Liability: ${liability.name}`}
                       compact
                       selected={selectedLiability?.id === liability.id}
                       onPress={() => {
@@ -251,9 +262,10 @@ function LinkPaymentDialog({
                 {visibleCandidates.length > 0 ? (
                   <View style={styles.linkCandidateList}>
                     {visibleCandidates.map(({ transaction, score }) => (
-                      <Card
+                      <PressableCard
                         key={transaction.id}
-                        mode="contained"
+                        accessibilityLabel={`${transaction.merchant}, ${formatMoney(transaction.amount, transaction.currency)}, ${transaction.category}, ${transaction.postedAt}, match score ${score}`}
+                        selected={selectedTransactionId === transaction.id}
                         style={styles.linkCandidateCard}
                         onPress={() => setSelectedTransactionId(transaction.id)}
                       >
@@ -273,7 +285,7 @@ function LinkPaymentDialog({
                             Match score {score}
                           </Text>
                         </Card.Content>
-                      </Card>
+                      </PressableCard>
                     ))}
                   </View>
                 ) : (
@@ -409,6 +421,8 @@ function createStyles(theme: FinanceTheme) {
   balanceRow: {
     alignItems: "flex-start",
     flexDirection: "row",
+    flexWrap: "wrap",
+    gap: theme.spacing.sm,
     justifyContent: "space-between"
   },
   paymentBlock: {

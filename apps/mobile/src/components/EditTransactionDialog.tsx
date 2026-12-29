@@ -1,9 +1,12 @@
 import React, { useEffect, useMemo } from "react";
 import { useForm } from "@tanstack/react-form";
 import { ScrollView, StyleSheet, View } from "react-native";
-import { Button, Checkbox, Chip, Dialog, HelperText, Portal, Text, TextInput } from "react-native-paper";
+import { Button, Chip, Dialog, Portal, Text } from "react-native-paper";
 import { z } from "zod";
 
+import { HelperText } from "./HelperText";
+import { LabeledCheckbox } from "./LabeledCheckbox";
+import { TextInput } from "./TextInput";
 import { transactionTypeOptions } from "../data/categories";
 import type { Transaction, TransactionType } from "../data/types";
 import { type UpdateTransactionInput, useFinance } from "../state/FinanceContext";
@@ -152,6 +155,7 @@ export function EditTransactionDialog({ transaction, visible, onDismiss }: EditT
                   {transactionTypeOptions.map((option) => (
                     <Chip
                       key={option.value}
+                      accessibilityLabel={`Type: ${option.label}`}
                       selected={field.state.value === option.value}
                       onPress={() => field.handleChange(option.value as TransactionType)}
                       compact
@@ -169,6 +173,7 @@ export function EditTransactionDialog({ transaction, visible, onDismiss }: EditT
                   {categories.map((category) => (
                     <Chip
                       key={category.id}
+                      accessibilityLabel={`Category: ${category.name}`}
                       selected={field.state.value === category.name}
                       onPress={() => field.handleChange(category.name)}
                       compact
@@ -201,6 +206,7 @@ export function EditTransactionDialog({ transaction, visible, onDismiss }: EditT
                   {transferCandidates.map((candidate) => (
                     <Chip
                       key={candidate.id}
+                      accessibilityLabel={`Transfer match: ${accountNamesById.get(candidate.accountId) ?? "Account"}, ${formatSignedMoney(candidate.amount, candidate.currency)}, ${candidate.postedAt}`}
                       selected={field.state.value === candidate.id}
                       onPress={() => field.handleChange(candidate.id)}
                       compact
@@ -214,24 +220,12 @@ export function EditTransactionDialog({ transaction, visible, onDismiss }: EditT
             </form.Field>
             <form.Field name="isRecurring">
               {(field) => (
-                <View style={styles.checkRow}>
-                  <Checkbox
-                    status={field.state.value ? "checked" : "unchecked"}
-                    onPress={() => field.handleChange(!field.state.value)}
-                  />
-                  <Text variant="bodyMedium">Recurring</Text>
-                </View>
+                <LabeledCheckbox checked={field.state.value} label="Recurring" onChange={field.handleChange} />
               )}
             </form.Field>
             <form.Field name="isExcludedFromReports">
               {(field) => (
-                <View style={styles.checkRow}>
-                  <Checkbox
-                    status={field.state.value ? "checked" : "unchecked"}
-                    onPress={() => field.handleChange(!field.state.value)}
-                  />
-                  <Text variant="bodyMedium">Exclude from reports</Text>
-                </View>
+                <LabeledCheckbox checked={field.state.value} label="Exclude from reports" onChange={field.handleChange} />
               )}
             </form.Field>
           </ScrollView>
@@ -288,10 +282,5 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 8
-  },
-  checkRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: 6
   }
 });

@@ -117,6 +117,12 @@ PFM heuristics are pure modules — no Convex / Fastify / SQLite dependencies.
 - Bridge writes nothing — no KV, no D1, no logs of token or response contents.
 - The `/.well-known/*` and `/oauth/tink` hand-off routes 404 when `APP_UNIVERSAL_LINK_HOST` is unset, so a bridge without Universal Links configured behaves exactly as before. To activate Universal Links you also need to bind `finance.appointer.hu` (or whichever host) to the Worker via the Cloudflare dashboard — the AASA/assetlinks files must be served *from the host that appears in the deep link*, not from the workers.dev URL.
 
+### Accessibility
+
+- Use the wrappers in `apps/mobile/src/components/` rather than the `react-native-paper` originals: `TextInput` (names the field after its label), `HelperText` (hides invisible text from screen readers), `SegmentedButtons` (needs `groupLabel`), `LabeledCheckbox`, `InfoChip` (for chips that are not buttons), `PressableCard` (instead of `Card onPress`). `accessibility.test.tsx` enforces the first three plus checkboxes and icon buttons.
+- Buttons repeated in a list need a label naming the row, e.g. `Archive Netflix`.
+- `theme/contrast.test.ts` checks WCAG AA contrast for all six themes. Add a pair when you draw text on a new background.
+
 ### Encrypted backup
 
 - [apps/mobile/src/services/export/](apps/mobile/src/services/export/) implements [docs/ENCRYPTED_EXPORT_DESIGN.md](docs/ENCRYPTED_EXPORT_DESIGN.md). UI lives in `BackupSection` (Settings) and `RestoreBackupDialog` (also on the Setup tab when the app is empty). Hidden on web, where data is in localStorage.
@@ -138,7 +144,7 @@ PFM heuristics are pure modules — no Convex / Fastify / SQLite dependencies.
 
 ### Tests
 
-- Mobile tests are jest under `apps/mobile/src/**/*.test.{ts,tsx}`. Run with `npm run test -w @standalone-finance/mobile`. Current count: 149 passing across 18 suites.
+- Mobile tests are jest under `apps/mobile/src/**/*.test.{ts,tsx}`. Run with `npm run test -w @standalone-finance/mobile`. Current count: 163 passing across 20 suites.
 - Bridge tests are vitest under `apps/bridge/test/*.test.ts`, run with the Cloudflare Workers pool. Run with `npm run test -w @standalone-finance/bridge`. Current count: 51 across 5 suites (added `universalLinks.test.ts` in M7.9).
 - Native modules are mocked in [apps/mobile/jest.setup.ts](apps/mobile/jest.setup.ts): `react-native-safe-area-context`, `expo-local-authentication`. Add new mocks here when a test imports a native-only module.
 

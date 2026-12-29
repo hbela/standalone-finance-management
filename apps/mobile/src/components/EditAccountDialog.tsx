@@ -1,9 +1,12 @@
 import React, { useEffect, useMemo } from "react";
 import { useForm } from "@tanstack/react-form";
 import { ScrollView, StyleSheet } from "react-native";
-import { Button, Dialog, HelperText, Portal, SegmentedButtons, TextInput } from "react-native-paper";
+import { Button, Dialog, Portal } from "react-native-paper";
 import { z } from "zod";
 
+import { HelperText } from "./HelperText";
+import { SegmentedButtons } from "./SegmentedButtons";
+import { TextInput } from "./TextInput";
 import type { Account, Currency } from "../data/types";
 import { type UpdateAccountInput, useFinance } from "../state/FinanceContext";
 import { useFinanceTheme } from "../theme";
@@ -109,7 +112,7 @@ export function EditAccountDialog({ account, visible, onDismiss }: EditAccountDi
             </form.Field>
             <form.Field name="source">
               {(field) => (
-                <SegmentedButtons
+                <SegmentedButtons groupLabel="Source"
                   buttons={sourceButtons}
                   onValueChange={(value) => field.handleChange(value as Account["source"])}
                   value={field.state.value}
@@ -118,7 +121,7 @@ export function EditAccountDialog({ account, visible, onDismiss }: EditAccountDi
             </form.Field>
             <form.Field name="currency">
               {(field) => (
-                <SegmentedButtons
+                <SegmentedButtons groupLabel="Currency"
                   buttons={currencyButtons}
                   onValueChange={(value) => field.handleChange(value as Currency)}
                   value={field.state.value}

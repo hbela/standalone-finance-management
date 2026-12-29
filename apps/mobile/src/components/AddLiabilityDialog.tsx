@@ -1,9 +1,12 @@
 import React, { useEffect, useMemo } from "react";
 import { useForm } from "@tanstack/react-form";
 import { ScrollView, StyleSheet } from "react-native";
-import { Button, Dialog, HelperText, Portal, SegmentedButtons, TextInput } from "react-native-paper";
+import { Button, Dialog, Portal } from "react-native-paper";
 import { z } from "zod";
 
+import { HelperText } from "./HelperText";
+import { SegmentedButtons } from "./SegmentedButtons";
+import { TextInput } from "./TextInput";
 import type { Currency, Liability } from "../data/types";
 import { useFinance } from "../state/FinanceContext";
 import { getFieldError, hasFieldError } from "../utils/formErrors";
@@ -137,7 +140,7 @@ export function AddLiabilityDialog({ visible, onDismiss }: AddLiabilityDialogPro
             </form.Field>
             <form.Field name="currency">
               {(field) => (
-                <SegmentedButtons
+                <SegmentedButtons groupLabel="Currency"
                   value={field.state.value}
                   onValueChange={(value) => field.handleChange(value as Currency)}
                   buttons={currencyButtons}
@@ -146,7 +149,7 @@ export function AddLiabilityDialog({ visible, onDismiss }: AddLiabilityDialogPro
             </form.Field>
             <form.Field name="rateType">
               {(field) => (
-                <SegmentedButtons
+                <SegmentedButtons groupLabel="Rate type"
                   value={field.state.value}
                   onValueChange={(value) => field.handleChange(value as Liability["rateType"])}
                   buttons={[

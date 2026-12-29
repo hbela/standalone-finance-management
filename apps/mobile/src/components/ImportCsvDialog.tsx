@@ -1,7 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
-import { Button, Checkbox, Dialog, HelperText, List, Portal, SegmentedButtons, Text, TextInput } from "react-native-paper";
+import { Button, Dialog, List, Portal, Text } from "react-native-paper";
 
+import { HelperText } from "./HelperText";
+import { LabeledCheckbox } from "./LabeledCheckbox";
+import { SegmentedButtons } from "./SegmentedButtons";
+import { TextInput } from "./TextInput";
 import { AccountPicker } from "./AccountPicker";
 import {
   inspectTransactionsCsv,
@@ -94,15 +98,11 @@ export function ImportCsvDialog({ visible, onDismiss, initialAccountId }: Import
           >
             <Text variant="labelLarge">Account</Text>
             <AccountPicker accounts={accounts} value={accountId} onChange={setAccountId} />
-            <View style={styles.confirmRow}>
-              <Checkbox
-                status={isAccountConfirmed ? "checked" : "unchecked"}
-                onPress={() => setIsAccountConfirmed((current) => !current)}
-              />
-              <Text variant="bodyMedium" style={styles.confirmText}>
-                Import into {selectedAccount?.name ?? "selected account"}
-              </Text>
-            </View>
+            <LabeledCheckbox
+              checked={isAccountConfirmed}
+              label={`Import into ${selectedAccount?.name ?? "selected account"}`}
+              onChange={setIsAccountConfirmed}
+            />
             <HelperText type="info" visible={!isAccountConfirmed}>
               Confirm the destination account to enable import.
             </HelperText>
@@ -126,6 +126,7 @@ export function ImportCsvDialog({ visible, onDismiss, initialAccountId }: Import
               {mappingFields.map((field) => (
                 <TextInput
                   key={field.key}
+                  accessibilityLabel={`${field.label} column${field.required ? ", required" : ""}`}
                   label={`${field.label}${field.required ? " *" : ""}`}
                   value={mapping[field.key] ?? ""}
                   onChangeText={(value) =>
@@ -141,7 +142,7 @@ export function ImportCsvDialog({ visible, onDismiss, initialAccountId }: Import
               ))}
             </View>
             <Text variant="labelLarge">Date format</Text>
-            <SegmentedButtons value={dateFormat} onValueChange={(value) => setDateFormat(value as CsvDateFormat)} buttons={dateFormatButtons} />
+            <SegmentedButtons groupLabel="Date format" value={dateFormat} onValueChange={(value) => setDateFormat(value as CsvDateFormat)} buttons={dateFormatButtons} />
             <HelperText type={parsed.errors.length > 0 ? "error" : "info"} visible>
               {parsed.errors[0] ??
                 result ??
@@ -178,7 +179,11 @@ export function ImportCsvDialog({ visible, onDismiss, initialAccountId }: Import
                     left={(props) => <List.Icon {...props} icon={batch.status === "reverted" ? "backup-restore" : "file-check"} />}
                     right={() =>
                       batch.status === "completed" ? (
-                        <Button compact onPress={() => revertImportBatch(batch.id)}>
+                        <Button
+                          accessibilityLabel={`Revert import of ${batch.importedCount} transactions from ${new Date(batch.createdAt).toLocaleDateString()}`}
+                          compact
+                          onPress={() => revertImportBatch(batch.id)}
+                        >
                           Revert
                         </Button>
                       ) : null
@@ -254,13 +259,6 @@ function createStyles(theme: FinanceTheme) {
   },
   csvInput: {
     minHeight: 150
-  },
-  confirmRow: {
-    alignItems: "center",
-    flexDirection: "row"
-  },
-  confirmText: {
-    flex: 1
   },
   inspectCard: {
     backgroundColor: theme.colors.surfaceVariant,

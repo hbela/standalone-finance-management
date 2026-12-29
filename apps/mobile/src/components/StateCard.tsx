@@ -1,5 +1,5 @@
-import React from "react";
-import { StyleSheet } from "react-native";
+import React, { useEffect } from "react";
+import { AccessibilityInfo, Platform, StyleSheet } from "react-native";
 import { ActivityIndicator, Card, Text } from "react-native-paper";
 
 import { useFinanceTheme, type FinanceTheme } from "../theme";
@@ -15,6 +15,13 @@ export function StateCard({ title, detail, loading = false, tone = "default" }: 
   const theme = useFinanceTheme();
   const styles = React.useMemo(() => createStyles(theme), [theme]);
 
+  useEffect(() => {
+    // iOS has no live regions, so announce failures explicitly there.
+    if (tone === "error" && Platform.OS === "ios") {
+      AccessibilityInfo.announceForAccessibility(`${title}. ${detail}`);
+    }
+  }, [detail, title, tone]);
+
   return (
     <Card
       mode="contained"
@@ -24,7 +31,11 @@ export function StateCard({ title, detail, loading = false, tone = "default" }: 
         tone === "warning" ? styles.warningCard : null
       ]}
     >
-      <Card.Content style={styles.content}>
+      <Card.Content
+        accessible
+        accessibilityLiveRegion={tone === "default" && !loading ? "none" : "polite"}
+        style={styles.content}
+      >
         {loading ? <ActivityIndicator /> : null}
         <Text
           variant="titleSmall"
@@ -36,7 +47,14 @@ export function StateCard({ title, detail, loading = false, tone = "default" }: 
         >
           {title}
         </Text>
-        <Text variant="bodySmall" style={styles.detail}>
+        <Text
+          variant="bodySmall"
+          style={[
+            styles.detail,
+            tone === "error" ? styles.errorDetail : null,
+            tone === "warning" ? styles.warningDetail : null
+          ]}
+        >
           {detail}
         </Text>
       </Card.Content>
@@ -61,6 +79,12 @@ function createStyles(theme: FinanceTheme) {
   },
   errorCard: {
     backgroundColor: theme.colors.errorContainer
+  },
+  errorDetail: {
+    color: theme.colors.onErrorContainer
+  },
+  warningDetail: {
+    color: theme.colors.onTertiaryContainer
   },
   errorTitle: {
     color: theme.colors.onErrorContainer,

@@ -21,14 +21,14 @@ export function AppLockScreen({ error, isAuthenticating, message, onUnlock }: Ap
         <Card.Content style={styles.content}>
           <View>
             <Text style={styles.kicker}>Standalone Finance Management</Text>
-            <Text style={styles.title}>Unlock to continue</Text>
+            <Text accessibilityRole="header" style={styles.title}>Unlock to continue</Text>
             <Text style={styles.copy}>
               {message ??
                 "Your accounts and transactions live on this device. Authenticate to view them."}
             </Text>
           </View>
 
-          {error ? <Text style={styles.error}>{error}</Text> : null}
+          {error ? <Text accessibilityLiveRegion="assertive" style={styles.error}>{error}</Text> : null}
 
           <Button
             mode="contained"

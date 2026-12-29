@@ -15,7 +15,7 @@ export function SectionTitle({ title, action }: SectionTitleProps) {
 
   return (
     <View style={styles.row}>
-      <Text variant="titleMedium" style={styles.title}>
+      <Text accessibilityRole="header" variant="titleMedium" style={styles.title}>
         {title}
       </Text>
       {action ? <Text variant="labelLarge" style={styles.action}>{action}</Text> : null}
@@ -28,6 +28,7 @@ function createStyles(theme: FinanceTheme) {
   row: {
     alignItems: "center",
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "space-between"
   },
   title: {
