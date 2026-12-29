@@ -32,6 +32,8 @@ jest.mock("react-native-paper", () => {
         { accessibilityRole: "checkbox", onPress },
         React.createElement(Text, null, status)
       ),
+    Chip: ({ children, onPress }: { children: React.ReactNode; onPress?: () => void }) =>
+      React.createElement(Pressable, { accessibilityRole: "button", onPress }, createText(children)),
     Dialog,
     HelperText: ({ children, visible = true }: { children: React.ReactNode; visible?: boolean }) =>
       visible ? createText(children) : null,
@@ -54,6 +56,9 @@ jest.mock("react-native-paper", () => {
           right ? right() : null
         )
     },
+    MD3DarkTheme: { colors: {} },
+    MD3LightTheme: { colors: {} },
+    useTheme: () => require("../theme").financeLightTheme,
     PaperProvider: ({ children }: { children: React.ReactNode }) => children,
     Portal: ({ children }: { children: React.ReactNode }) => React.createElement(View, null, children),
     SegmentedButtons: ({ buttons }: { buttons: Array<{ label: string; value: string }> }) =>

@@ -129,7 +129,7 @@ PFM heuristics are pure modules — no Convex / Fastify / SQLite dependencies.
 
 ### Tests
 
-- Mobile tests are jest under `apps/mobile/src/**/*.test.{ts,tsx}`. Run with `npm run test -w @standalone-finance/mobile`. Current count: 109 passing across 12 suites + 1 pre-existing failure in `ImportCsvDialog.test.tsx` (theme-init regression introduced by commit `358cdbd new design system added.`, unrelated to M7).
+- Mobile tests are jest under `apps/mobile/src/**/*.test.{ts,tsx}`. Run with `npm run test -w @standalone-finance/mobile`. Current count: 112 passing across 13 suites.
 - Bridge tests are vitest under `apps/bridge/test/*.test.ts`, run with the Cloudflare Workers pool. Run with `npm run test -w @standalone-finance/bridge`. Current count: 51 across 5 suites (added `universalLinks.test.ts` in M7.9).
 - Native modules are mocked in [apps/mobile/jest.setup.ts](apps/mobile/jest.setup.ts): `react-native-safe-area-context`, `expo-local-authentication`. Add new mocks here when a test imports a native-only module.
 
