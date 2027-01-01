@@ -88,6 +88,16 @@ export function applySnapshot(
   });
 }
 
+export function deleteAllRows(db: MirrorDatabase): void {
+  // Overwrite deleted content instead of leaving it readable in the file's free pages.
+  db.run(sql`PRAGMA secure_delete = ON`);
+  db.transaction((tx) => {
+    for (const name of TABLE_NAMES) {
+      tx.delete(TABLES[name] as SQLiteTable).run();
+    }
+  });
+}
+
 export function parseSnapshot(json: string): Snapshot {
   let value: unknown;
   try {

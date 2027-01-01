@@ -2,7 +2,7 @@
 
 **Standalone Finance Management ("SFM", "the app")**
 **Effective date:** 2026-05-16
-**Last updated:** 2026-05-16
+**Last updated:** 2027-01-01
 **Public URL:** https://portfolio.appointer.hu/projects/finance-manager/privacy
 
 ## 1. The short version
@@ -23,10 +23,12 @@ SFM is an independent personal-finance application. The data controller for the 
 
 | Data | Where it is stored | Who can read it |
 |---|---|---|
-| Account balances, transactions, categories, recurring detections, income streams, expense profiles, FX snapshots | On your device only, inside the app's encrypted SQLite database | You. Anyone with physical access to your unlocked device. |
+| Account balances, transactions, categories, recurring detections, income streams, expense profiles, FX snapshots | On your device only, in the app's private SQLite database, protected by your phone's own storage encryption and app sandbox | You. Anyone with physical access to your unlocked device. |
 | Tink OAuth access token and refresh token | On your device only, inside the platform secure store (iOS Keychain / Android Keystore) | You. |
 | Device signing keypair (Ed25519) used to authenticate token-refresh calls to our bridge | On your device only, inside the platform secure store | You. |
 | Encrypted backup files you export | The location you choose (iCloud Drive, Google Drive, email, etc.) | Whoever holds the passphrase you set. |
+
+The app does not add its own encryption to the database. On Android, the app opts out of the system's automatic cloud backup. On iPhone and iPad, if you back up your device to iCloud or a computer, that backup can include the app's database; it is covered by your agreement with Apple, and we have no access to it. The backup files you export from the app are always encrypted with your passphrase.
 
 We do **not** maintain any user database. We do **not** assign account identifiers. We do **not** require email, phone number, or any sign-up.
 
@@ -69,7 +71,7 @@ Because we hold no data about you, the standard GDPR requests resolve immediatel
 
 - **Right of access (Art. 15):** we have no data to send you. Your data is on your phone — use the in-app export.
 - **Right to rectification (Art. 16):** edit your data inside the app.
-- **Right to erasure (Art. 17):** uninstall the app. We have nothing to erase on our side.
+- **Right to erasure (Art. 17):** use Settings → Delete all data, or uninstall the app. We have nothing to erase on our side.
 - **Right to data portability (Art. 20):** use Settings → Export. You receive an encrypted JSON file that another installation of the app can import.
 - **Right to object / restrict (Art. 21, 18):** no processing is happening on our side beyond the in-transit handling in section 4; you can stop it at any time by disconnecting your bank in Settings or uninstalling the app.
 - **Right to lodge a complaint:** the supervisory authority for Hungary is the Nemzeti Adatvédelmi és Információszabadság Hatóság (NAIH), https://naih.hu.
@@ -92,7 +94,7 @@ No system is perfectly secure. If you discover a security issue, please email su
 
 ## 10. Data retention
 
-- **On your device:** as long as the app is installed. Removing the app removes the database. Disconnecting a bank in Settings removes the associated tokens.
+- **On your device:** until you use Settings → Delete all data or remove the app. Removing the app removes the database. Disconnecting a bank in Settings removes the associated tokens.
 - **On the bridge:** zero retention. Tokens and bank data exist only for the milliseconds the bridge takes to forward each request.
 - **At Cloudflare:** standard edge request metrics (no payload) per Cloudflare's retention schedule.
 

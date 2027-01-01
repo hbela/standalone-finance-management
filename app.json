@@ -24,6 +24,7 @@
     },
     "android": {
       "package": "com.elyscom.standalonefinancemanagement",
+      "allowBackup": false,
       "adaptiveIcon": {
         "foregroundImage": "./apps/mobile/assets/adaptive-icon.png",
         "backgroundColor": "#674A2B"

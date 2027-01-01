@@ -15,15 +15,11 @@ export async function shareBackupFile(bytes: Uint8Array, now: Date): Promise<voi
     throw new BackupError("unavailable", "Sharing files is not available on this device.");
   }
 
-  const { File, Paths } = fileSystem;
   // Clean up on the next export rather than after sharing: on Android the receiving app
   // can still be reading the file when shareAsync resolves. The file is encrypted.
-  for (const entry of Paths.cache.list()) {
-    if (entry instanceof File && entry.name.endsWith(EXTENSION)) {
-      entry.delete();
-    }
-  }
+  deleteCachedBackups();
 
+  const { File, Paths } = fileSystem;
   const file = new File(Paths.cache, backupFileName(now));
   file.create({ overwrite: true });
   file.write(bytes);
@@ -32,6 +28,16 @@ export async function shareBackupFile(bytes: Uint8Array, now: Date): Promise<voi
     mimeType: "application/octet-stream",
     UTI: "public.data"
   });
+}
+
+// Only the app's temporary copies. Files the user saved elsewhere are not touched.
+export function deleteCachedBackups(): void {
+  const { File, Paths } = loadNativeModules().fileSystem;
+  for (const entry of Paths.cache.list()) {
+    if (entry instanceof File && entry.name.endsWith(EXTENSION)) {
+      entry.delete();
+    }
+  }
 }
 
 export async function pickBackupFile(): Promise<{ name: string; bytes: Uint8Array } | null> {

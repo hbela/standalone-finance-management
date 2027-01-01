@@ -182,6 +182,12 @@ export async function clearTinkBridgeTokens() {
   await deleteStorage(pendingStateStorageKey);
 }
 
+// Everything this module stores, including the identity the bridge sees.
+export async function deleteTinkBridgeData() {
+  await clearTinkBridgeTokens();
+  await deleteStorage(signingKeyStorageKey);
+}
+
 export async function refreshTinkBridgeTokens(config = tinkBridgeConfig) {
   if (!isTinkBridgeConfigured(config)) {
     throw new Error(`Set ${getTinkBridgeMissingConfig(config).join(", ")} in .env.local.`);
@@ -224,6 +230,10 @@ export async function refreshTinkBridgeTokens(config = tinkBridgeConfig) {
     scope: typeof payload.scope === "string" ? payload.scope : current.scope,
     receivedAt: Date.now()
   };
+  // The user may have disconnected or deleted everything while the request was running.
+  if (!(await getTinkBridgeTokens())) {
+    throw new Error("The bank was disconnected during the token refresh.");
+  }
   await saveTinkBridgeTokens(next);
   return next;
 }

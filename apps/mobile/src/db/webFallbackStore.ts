@@ -56,6 +56,12 @@ export const webFallbackStore = {
   expenseProfiles: createCollection("expenseProfiles"),
 };
 
+export function clearWebFallbackStore() {
+  if (canUseWebStorage()) {
+    window.localStorage.removeItem(storageKey);
+  }
+}
+
 function createCollection<K extends keyof WebFallbackState>(key: K) {
   return {
     list: async () => readState()[key],

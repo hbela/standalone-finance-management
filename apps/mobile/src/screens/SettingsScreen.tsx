@@ -9,6 +9,7 @@ import { SegmentedButtons } from "../components/SegmentedButtons";
 import { TextInput } from "../components/TextInput";
 import type { AppColorTheme, BankConnectionReturn } from "../../App";
 import { BackupSection } from "../components/BackupSection";
+import { DeleteDataSection } from "../components/DeleteDataSection";
 import { Screen } from "../components/Screen";
 import { SectionTitle } from "../components/SectionTitle";
 import { StateCard } from "../components/StateCard";
@@ -72,6 +73,7 @@ export function SettingsScreen({
   const [categoryName, setCategoryName] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [isSavingCategory, setIsSavingCategory] = useState(false);
+  const [deletionCount, setDeletionCount] = useState(0);
   const hasChanges =
     country !== settings.country || baseCurrency !== settings.baseCurrency;
   const normalizedCategoryName = categoryName.trim().replace(/\s+/g, " ");
@@ -163,6 +165,7 @@ export function SettingsScreen({
 
       {isPersisted ? (
         <AuthenticatedBankConnectionSection
+          key={deletionCount} // remount, so it re-reads the deleted tokens
           bankConnectionReturn={bankConnectionReturn}
           onBankConnectionReturnHandled={onBankConnectionReturnHandled}
         />
@@ -221,6 +224,7 @@ export function SettingsScreen({
         </Card.Content>
       </Card>
 
+      <DeleteDataSection onDeleted={() => setDeletionCount((count) => count + 1)} />
     </Screen>
   );
 }
