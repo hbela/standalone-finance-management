@@ -131,6 +131,7 @@ PFM heuristics are pure modules — no Convex / Fastify / SQLite dependencies.
 - `react-native-libsodium` and the Expo file modules are `require`d on demand, because importing them throws on dev builds made before they were added. Keep it that way.
 - When adding a table to `schema.ts`, add it to `TABLES` in `snapshot.ts` too (a test fails otherwise if it is in `ALL_MIRRORED_TABLES`).
 - Settings → Delete all data runs [deleteAllData.ts](apps/mobile/src/services/deleteAllData.ts): bank tokens and signing key, every table in `TABLES`, and cached backup copies. Anything new the app stores must be cleared there too.
+- [demoData.ts](apps/mobile/src/testing/demoData.ts) holds made-up data for store screenshots. Write it to a backup file with `DEMO_BACKUP_OUT=<path> npx jest src/testing/demoBackup` in `apps/mobile`. Restoring it replaces all data on the phone.
 - Tests use the real libsodium WASM build and Node's built-in SQLite via [nodeSqliteDatabase.ts](apps/mobile/src/testing/nodeSqliteDatabase.ts) (needs Node 22.13+).
 
 ### Web fallback gate
@@ -146,7 +147,7 @@ PFM heuristics are pure modules — no Convex / Fastify / SQLite dependencies.
 
 ### Tests
 
-- Mobile tests are jest under `apps/mobile/src/**/*.test.{ts,tsx}`. Run with `npm run test -w @standalone-finance/mobile`. Current count: 173 passing across 23 suites.
+- Mobile tests are jest under `apps/mobile/src/**/*.test.{ts,tsx}`. Run with `npm run test -w @standalone-finance/mobile`. Current count: 175 passing across 24 suites.
 - Bridge tests are vitest under `apps/bridge/test/*.test.ts`, run with the Cloudflare Workers pool. Run with `npm run test -w @standalone-finance/bridge`. Current count: 53 across 6 suites.
 - Native modules are mocked in [apps/mobile/jest.setup.ts](apps/mobile/jest.setup.ts): `react-native-safe-area-context`, `expo-local-authentication`. Add new mocks here when a test imports a native-only module.
 

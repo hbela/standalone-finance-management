@@ -35,7 +35,7 @@ export function DashboardScreen() {
   const { accounts, transactions, liabilities, settings, isLoading, error, clearError } = useFinance();
   const queryClient = useQueryClient();
   const fxSnapshot = useFxSnapshot(settings.baseCurrency);
-  const summary = getDashboardSummary(accounts, transactions, liabilities, fxSnapshot);
+  const summary = getDashboardSummary(accounts, transactions, liabilities, fxSnapshot, new Date());
   const exposure = getCurrencyExposure(accounts, fxSnapshot);
   const reconciliations = getAccountBalanceReconciliations(accounts, transactions);
   const exposureDenominator = Math.max(Math.abs(summary.cash), 1);
@@ -109,10 +109,10 @@ export function DashboardScreen() {
       </Card>
 
       <View style={styles.metricGrid}>
-        <MetricCard label="Income" value={formatMoney(summary.income, settings.baseCurrency)} helper="Current month" tone="primary" />
-        <MetricCard label="Expenses" value={formatMoney(summary.expenses, settings.baseCurrency)} helper="Excluding debt" />
-        <MetricCard label="Debt paid" value={formatMoney(summary.debtPayments, settings.baseCurrency)} helper="Loans and mortgage" />
-        <MetricCard label="Cash flow" value={formatMoney(summary.cashFlow, settings.baseCurrency)} helper="After commitments" />
+        <MetricCard label="Income" value={formatMoney(summary.income, settings.baseCurrency)} helper="This month" tone="primary" />
+        <MetricCard label="Expenses" value={formatMoney(summary.expenses, settings.baseCurrency)} helper="This month, excluding debt" />
+        <MetricCard label="Debt paid" value={formatMoney(summary.debtPayments, settings.baseCurrency)} helper="This month" />
+        <MetricCard label="Cash flow" value={formatMoney(summary.cashFlow, settings.baseCurrency)} helper="This month" />
       </View>
 
       {forecast && forecastHasContent ? (

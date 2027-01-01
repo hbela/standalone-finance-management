@@ -10,6 +10,7 @@ import {
 
 const eurSnapshot = buildStaticSnapshot("EUR", 0);
 const hufSnapshot = buildStaticSnapshot("HUF", 0);
+const inMay = new Date(2026, 4, 20);
 
 const accounts: Account[] = [
   {
@@ -147,15 +148,27 @@ describe("finance data quality", () => {
   });
 
   it("keeps matched transfers out of dashboard spending and income", () => {
-    expect(getDashboardSummary(accounts, transactions, [], eurSnapshot)).toMatchObject({
+    expect(getDashboardSummary(accounts, transactions, [], eurSnapshot, inMay)).toMatchObject({
       income: 100,
       expenses: 25,
       cashFlow: 75
     });
   });
 
+  it("counts only the current month", () => {
+    const aprilIncome = { ...transactions[0], id: "april", postedAt: "2026-04-30" };
+    const lastMay = { ...transactions[0], id: "last-year", postedAt: "2025-05-10" };
+    const history = [...transactions, aprilIncome, lastMay];
+    expect(getDashboardSummary(accounts, history, [], eurSnapshot, inMay).income).toBe(100);
+    expect(getDashboardSummary(accounts, history, [], eurSnapshot, new Date(2026, 5, 1))).toMatchObject({
+      income: 0,
+      expenses: 0,
+      cashFlow: 0
+    });
+  });
+
   it("rescales dashboard sums into the snapshot base currency", () => {
-    const hufSummary = getDashboardSummary(accounts, transactions, [], hufSnapshot);
+    const hufSummary = getDashboardSummary(accounts, transactions, [], hufSnapshot, inMay);
     // EUR-stored income (100) divided by EUR-per-HUF (≈0.00254) ≈ 39 370 HUF.
     expect(hufSummary.income).toBeCloseTo(100 / hufSnapshot.rates.EUR, 1);
     expect(hufSummary.expenses).toBeCloseTo(25 / hufSnapshot.rates.EUR, 1);

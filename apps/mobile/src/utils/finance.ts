@@ -43,9 +43,14 @@ export function getDashboardSummary(
   accounts: Account[],
   transactions: Transaction[],
   liabilities: Liability[],
-  fxSnapshot: FxSnapshot
+  fxSnapshot: FxSnapshot,
+  now: Date
 ) {
-  const reportableTransactions = transactions.filter((transaction) => !transaction.isExcludedFromReports);
+  // Income, expenses, debt payments and cash flow cover the current calendar month only.
+  const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const reportableTransactions = transactions.filter(
+    (transaction) => !transaction.isExcludedFromReports && transaction.postedAt.startsWith(currentMonth)
+  );
   const cash = accounts.reduce(
     (sum, account) => sum + toBaseCurrencyAmount(account.currentBalance, account.currency, fxSnapshot),
     0
