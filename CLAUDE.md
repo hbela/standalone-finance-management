@@ -44,7 +44,8 @@ apps/
         tinkProxy.ts    # createTinkDataProxyRoutes — GET accounts, GET transactions (CORS)
         wellKnown.ts    # createWellKnownRoutes — apple-app-site-association + assetlinks.json
       lib/            # signature.ts (Ed25519 verify), deepLink.ts, providers.ts (token exchange), http.ts
-    test/             # Vitest smoke tests (5 files, 51 scenarios)
+    test/             # Vitest smoke tests (6 files, 53 scenarios)
+    link-site/        # Static site for finance.appointer.hu (App Links / Universal Links)
 packages/shared/      # Shared TS types (CountryCode, CurrencyCode, …)
 docs/                 # THE_TINK_LAYER, TINK_SANDBOX_TEST_SCENARIOS, TINK_CONNECTION_ISSUE_REPORT, TINK_TESTING
 ```
@@ -115,7 +116,7 @@ PFM heuristics are pure modules — no Convex / Fastify / SQLite dependencies.
 - The data proxy at `/tink/data/v2/*` does not require Ed25519 signatures — the Bearer token is the auth. Only `/oauth/tink/refresh` requires a signed request (because the refresh endpoint speaks to Tink with `client_secret`, which is the actual secret to protect).
 - CORS is `*`. The bridge has nothing to steal: refusing arbitrary origins would block Expo web dev without adding security.
 - Bridge writes nothing — no KV, no D1, no logs of token or response contents.
-- The `/.well-known/*` and `/oauth/tink` hand-off routes 404 when `APP_UNIVERSAL_LINK_HOST` is unset, so a bridge without Universal Links configured behaves exactly as before. To activate Universal Links you also need to bind `finance.appointer.hu` (or whichever host) to the Worker via the Cloudflare dashboard — the AASA/assetlinks files must be served *from the host that appears in the deep link*, not from the workers.dev URL.
+- The `/.well-known/*` and `/oauth/tink` hand-off routes 404 when `APP_UNIVERSAL_LINK_HOST` is unset, so a bridge without Universal Links configured behaves exactly as before. `finance.appointer.hu` is served by the static site in [apps/bridge/link-site/](apps/bridge/link-site/) on our own server, not by the Worker, because `appointer.hu`'s DNS is at Forpsi and a Worker custom domain needs the zone on Cloudflare. Follow [its README](apps/bridge/link-site/README.md) in order: setting `APP_UNIVERSAL_LINK_HOST` before that site is live breaks every bank login.
 
 ### Accessibility
 
@@ -146,7 +147,7 @@ PFM heuristics are pure modules — no Convex / Fastify / SQLite dependencies.
 ### Tests
 
 - Mobile tests are jest under `apps/mobile/src/**/*.test.{ts,tsx}`. Run with `npm run test -w @standalone-finance/mobile`. Current count: 169 passing across 22 suites.
-- Bridge tests are vitest under `apps/bridge/test/*.test.ts`, run with the Cloudflare Workers pool. Run with `npm run test -w @standalone-finance/bridge`. Current count: 51 across 5 suites (added `universalLinks.test.ts` in M7.9).
+- Bridge tests are vitest under `apps/bridge/test/*.test.ts`, run with the Cloudflare Workers pool. Run with `npm run test -w @standalone-finance/bridge`. Current count: 53 across 6 suites.
 - Native modules are mocked in [apps/mobile/jest.setup.ts](apps/mobile/jest.setup.ts): `react-native-safe-area-context`, `expo-local-authentication`. Add new mocks here when a test imports a native-only module.
 
 ## Environment
@@ -181,7 +182,7 @@ Set via `wrangler secret put` (or `.dev.vars` for `wrangler dev`):
 
 - Bridge health: `https://standalone-finance-bridge.hajzerbela.workers.dev/health` → `{"status":"ok"}`.
 - Bridge CORS smoke: `curl --ssl-no-revoke -i "https://standalone-finance-bridge.hajzerbela.workers.dev/tink/data/v2/accounts"` should return `401 Unauthorized` with `access-control-allow-origin: *` (Windows curl needs `--ssl-no-revoke` because schannel can't always reach Cloudflare's CRL).
-- AASA smoke (after `finance.appointer.hu` is bound to the Worker): `curl --ssl-no-revoke -i "https://finance.appointer.hu/.well-known/apple-app-site-association"` returns JSON with the `appIDs` array `["<TEAM_ID>.com.elyscom.standalonefinancemanagement"]`. Apple's CDN caches AASA aggressively; expect up to ~24 h before a fresh deploy is visible to a clean iOS install.
+- AASA smoke (after `link-site/` is deployed with an Apple Team ID): `curl --ssl-no-revoke -i "https://finance.appointer.hu/.well-known/apple-app-site-association"` returns JSON with the `appIDs` array `["<TEAM_ID>.com.elyscom.standalonefinancemanagement"]`. Apple's CDN caches AASA aggressively; expect up to ~24 h before a fresh deploy is visible to a clean iOS install.
 - Asset Links smoke: `curl --ssl-no-revoke -i "https://finance.appointer.hu/.well-known/assetlinks.json"` returns the SHA-256 fingerprint array. Verify with `adb shell pm get-app-links com.elyscom.standalonefinancemanagement` on an installed dev build.
 - End-to-end on a phone: connect → sync → confirm dashboard cards populate; leave idle past 119 minutes → bring app back → confirm the chip in Settings shows a fresh "Sandbox token stored <time>" (verifies the M5.4 scheduler).
 

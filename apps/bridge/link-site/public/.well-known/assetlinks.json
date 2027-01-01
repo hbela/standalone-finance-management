@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.elyscom.standalonefinancemanagement",
+      "sha256_cert_fingerprints": [
+        "00:F4:E8:F2:D8:7F:96:3E:DE:BF:78:41:9D:26:09:A5:9A:05:9C:87:54:93:F3:BC:34:2F:0B:DF:4E:09:09:EC"
+      ]
+    }
+  }
+]
