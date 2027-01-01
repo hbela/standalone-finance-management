@@ -10,16 +10,14 @@ TINK_API_BASE_URL = "https://api.tink.com"
 APP_DEEP_LINK_SCHEME = "standalone-finance"
 SIGNATURE_TIMESTAMP_TOLERANCE_SECONDS = "300"
 
-# Universal Links / App Links (M7.9) — prepared, currently DISABLED.
-# With this set, the OAuth callback returns native logins to
-# https://<host>/oauth/tink#... instead of the custom scheme.
+# Universal Links / App Links (M7.9).
+# The OAuth callback returns native logins to https://<host>/oauth/tink#... instead
+# of the custom scheme. Comment this out and redeploy to go back to the custom scheme.
 #
 # The host is served by link-site/ on our own server, not by this Worker: a Worker
 # custom domain needs the DNS zone on Cloudflare, and appointer.hu is at Forpsi.
-# DO NOT uncomment before link-site/ is live and verified (see link-site/README.md):
-# every bank login would return to a host that does not answer.
-#
-# APP_UNIVERSAL_LINK_HOST = "finance.appointer.hu"
+# If that site is down, bank logins on phones without a verified link fail.
+APP_UNIVERSAL_LINK_HOST = "finance.appointer.hu"
 
 [secrets]
 required = [
