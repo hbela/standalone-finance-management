@@ -24,7 +24,7 @@ import {
 import type { Account, Alert, Currency, Liability } from "../data/types";
 import { sqliteFinanceQueryKeys, useFinance, useFxSnapshot } from "../state/FinanceContext";
 import { useFinanceTheme, type FinanceTheme } from "../theme";
-import { getAccountBalanceReconciliations, getCurrencyExposure, getDashboardSummary } from "../utils/finance";
+import { getAccountBalanceReconciliations, getCurrencyExposure, getDashboardSummary, sumMonthlyAverages } from "../utils/finance";
 import { formatMoney } from "../utils/money";
 
 export function DashboardScreen() {
@@ -54,8 +54,8 @@ export function DashboardScreen() {
     [incomeStreamDocs]
   );
   const totalEstimatedMonthlyIncome = useMemo(
-    () => incomeStreams.reduce((sum, stream) => sum + stream.monthlyAverage, 0),
-    [incomeStreams]
+    () => sumMonthlyAverages(incomeStreams, fxSnapshot),
+    [fxSnapshot, incomeStreams]
   );
   const expenseProfileQuery = useQuery({
     queryKey: sqliteFinanceQueryKeys.expenseProfiles,
@@ -70,8 +70,8 @@ export function DashboardScreen() {
     [expenseProfileDocs]
   );
   const totalEstimatedMonthlyExpenses = useMemo(
-    () => expenseProfiles.reduce((sum, profile) => sum + Math.abs(profile.monthlyAverage), 0),
-    [expenseProfiles]
+    () => Math.abs(sumMonthlyAverages(expenseProfiles, fxSnapshot)),
+    [expenseProfiles, fxSnapshot]
   );
   const forecastQuery = useQuery({
     queryKey: [...sqliteFinanceQueryKeys.forecast, settings.baseCurrency, 30],
@@ -86,7 +86,7 @@ export function DashboardScreen() {
   return (
     <Screen>
       {isLoading ? (
-        <StateCard title="Loading finance data" detail="Fetching your accounts, ledger, and liabilities from SQLite." loading />
+        <StateCard title="Loading finance data" detail="Fetching your accounts, ledger, and liabilities." loading />
       ) : null}
       {error ? <StateCard title="Finance action failed" detail={error} tone="error" /> : null}
       <Card mode="contained" style={styles.hero}>
@@ -140,7 +140,7 @@ export function DashboardScreen() {
               <Text style={styles.negative}>-{formatMoney(forecast.totalOutflow, asCurrency(forecast.currency))}</Text> out
             </Text>
             <Text variant="bodySmall" style={styles.muted}>
-              Forecast uses SQLite FX rates for multi-currency rollup.
+              Other currencies are converted at recent exchange rates.
             </Text>
           </Card.Content>
         </Card>

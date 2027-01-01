@@ -19,7 +19,6 @@ export function DebtsScreen() {
   const theme = useFinanceTheme();
   const styles = React.useMemo(() => createStyles(theme), [theme]);
   const {
-    addSampleLiabilities,
     liabilities,
     settings,
     transactions,
@@ -44,7 +43,7 @@ export function DebtsScreen() {
   return (
     <Screen>
       {isLoading ? (
-        <StateCard title="Loading liabilities" detail="Fetching your loans and debt records from local storage." loading />
+        <StateCard title="Loading liabilities" detail="Fetching your loans and debt records." loading />
       ) : null}
       {error ? <StateCard title="Finance action failed" detail={error} tone="error" /> : null}
 
@@ -62,9 +61,6 @@ export function DebtsScreen() {
           <View style={styles.actionRow}>
             <Button mode="contained" icon="plus" onPress={() => setAddLiabilityVisible(true)}>
               Add liability
-            </Button>
-            <Button mode="contained-tonal" icon="database-plus" onPress={() => void addSampleLiabilities()}>
-              Add samples
             </Button>
             <Button mode="outlined" icon="link-variant" onPress={() => setLinkPaymentVisible(true)}>
               Link payment

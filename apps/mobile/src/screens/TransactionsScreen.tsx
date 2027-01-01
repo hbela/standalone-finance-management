@@ -19,8 +19,9 @@ import {
   listActiveRecurringSubscriptions,
 } from "../services/sqlitePfm";
 import type { Currency, Transaction, TransactionType } from "../data/types";
-import { sqliteFinanceQueryKeys, useFinance } from "../state/FinanceContext";
+import { sqliteFinanceQueryKeys, useFinance, useFxSnapshot } from "../state/FinanceContext";
 import { useFinanceTheme, type FinanceTheme } from "../theme";
+import { getConvertedAmount } from "../utils/finance";
 import { formatSignedMoney } from "../utils/money";
 import { detectRecurringCandidates, type RecurringCandidate } from "../utils/recurring";
 
@@ -34,7 +35,8 @@ const filterOptions = [
 export function TransactionsScreen() {
   const theme = useFinanceTheme();
   const styles = React.useMemo(() => createStyles(theme), [theme]);
-  const { transactions, isLoading, error, clearError, updateTransaction } = useFinance();
+  const { transactions, settings, isLoading, error, clearError, updateTransaction } = useFinance();
+  const fxSnapshot = useFxSnapshot(settings.baseCurrency);
   const [addTransactionVisible, setAddTransactionVisible] = useState(false);
   const [importCsvVisible, setImportCsvVisible] = useState(false);
   const [selectedTransaction, setSelectedTransaction] = useState<Transaction | null>(null);
@@ -101,7 +103,7 @@ export function TransactionsScreen() {
   return (
     <Screen>
       {isLoading ? (
-        <StateCard title="Loading ledger" detail="Fetching your transactions from SQLite." loading />
+        <StateCard title="Loading ledger" detail="Fetching your transactions." loading />
       ) : null}
       {error ? <StateCard title="Finance action failed" detail={error} tone="error" /> : null}
 
@@ -246,45 +248,50 @@ export function TransactionsScreen() {
       ) : null}
       {visibleTransactions.length > 0 ? (
         <Card mode="contained" style={styles.card}>
-          {visibleTransactions.map((transaction, index) => (
-            <View key={transaction.id}>
-              <List.Item
-                accessibilityLabel={`${transaction.merchant}, ${formatSignedMoney(transaction.amount, transaction.currency)}, ${transaction.category}, ${transaction.postedAt}`}
-                accessibilityHint="Opens this transaction for editing"
-                accessibilityRole="button"
-                title={transaction.merchant}
-                description={`${transaction.category} . ${transaction.postedAt}`}
-                onPress={() => {
-                  clearError();
-                  setSelectedTransaction(transaction);
-                }}
-                left={(props) => <List.Icon {...props} icon={iconForType(transaction.type)} />}
-                right={() => (
-                  <View style={styles.amountBlock}>
-                    <Text
-                      variant="titleSmall"
-                      style={transaction.amount > 0 ? styles.positive : styles.negative}
-                    >
-                      {formatSignedMoney(transaction.amount, transaction.currency)}
-                    </Text>
-                    <Text variant="bodySmall" style={styles.muted}>
-                      {formatSignedMoney(transaction.baseCurrencyAmount, "EUR")}
-                    </Text>
-                  </View>
-                )}
-              />
-              <View style={styles.metaRow}>
-                <InfoChip icon="bank">
-                  {transaction.source.replace("_", " ")}
-                </InfoChip>
-                {transaction.isRecurring ? <InfoChip icon="repeat">Recurring</InfoChip> : null}
-                {transaction.transferMatchId ? <InfoChip icon="swap-horizontal">Matched transfer</InfoChip> : null}
-                {transaction.isExcludedFromReports ? <InfoChip icon="eye-off">Excluded</InfoChip> : null}
-                {transaction.notes ? <InfoChip icon="note-text-outline">Notes</InfoChip> : null}
+          {visibleTransactions.map((transaction, index) => {
+            const convertedAmount = getConvertedAmount(transaction, fxSnapshot);
+            return (
+              <View key={transaction.id}>
+                <List.Item
+                  accessibilityLabel={`${transaction.merchant}, ${formatSignedMoney(transaction.amount, transaction.currency)}, ${transaction.category}, ${transaction.postedAt}`}
+                  accessibilityHint="Opens this transaction for editing"
+                  accessibilityRole="button"
+                  title={transaction.merchant}
+                  description={`${transaction.category} . ${transaction.postedAt}`}
+                  onPress={() => {
+                    clearError();
+                    setSelectedTransaction(transaction);
+                  }}
+                  left={(props) => <List.Icon {...props} icon={iconForType(transaction.type)} />}
+                  right={() => (
+                    <View style={styles.amountBlock}>
+                      <Text
+                        variant="titleSmall"
+                        style={transaction.amount > 0 ? styles.positive : styles.negative}
+                      >
+                        {formatSignedMoney(transaction.amount, transaction.currency)}
+                      </Text>
+                      {convertedAmount !== null ? (
+                        <Text variant="bodySmall" style={styles.muted}>
+                          {formatSignedMoney(convertedAmount, settings.baseCurrency)}
+                        </Text>
+                      ) : null}
+                    </View>
+                  )}
+                />
+                <View style={styles.metaRow}>
+                  <InfoChip icon="bank">
+                    {transaction.source.replace("_", " ")}
+                  </InfoChip>
+                  {transaction.isRecurring ? <InfoChip icon="repeat">Recurring</InfoChip> : null}
+                  {transaction.transferMatchId ? <InfoChip icon="swap-horizontal">Matched transfer</InfoChip> : null}
+                  {transaction.isExcludedFromReports ? <InfoChip icon="eye-off">Excluded</InfoChip> : null}
+                  {transaction.notes ? <InfoChip icon="note-text-outline">Notes</InfoChip> : null}
+                </View>
+                {index < visibleTransactions.length - 1 ? <Divider /> : null}
               </View>
-              {index < visibleTransactions.length - 1 ? <Divider /> : null}
-            </View>
-          ))}
+            );
+          })}
         </Card>
       ) : (
         <StateCard

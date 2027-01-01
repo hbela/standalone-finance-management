@@ -16,6 +16,29 @@ export function toBaseCurrency(amount: number, currency: Currency, base: Currenc
   return eurAmount / eurRates[base];
 }
 
+/**
+ * The transaction's value in the snapshot's base currency, or null when it is
+ * already in that currency and a converted amount would add nothing.
+ */
+export function getConvertedAmount(
+  transaction: Pick<Transaction, "currency" | "baseCurrencyAmount">,
+  fxSnapshot: FxSnapshot
+): number | null {
+  if (transaction.currency === fxSnapshot.base) return null;
+  return toBaseCurrencyAmount(transaction.baseCurrencyAmount, "EUR", fxSnapshot);
+}
+
+/** Adds up monthly averages that may be in different currencies. */
+export function sumMonthlyAverages(
+  rows: Array<{ monthlyAverage: number; currency: string }>,
+  fxSnapshot: FxSnapshot
+): number {
+  return rows.reduce(
+    (sum, row) => sum + toBaseCurrencyAmount(row.monthlyAverage, row.currency, fxSnapshot),
+    0
+  );
+}
+
 export function getDashboardSummary(
   accounts: Account[],
   transactions: Transaction[],

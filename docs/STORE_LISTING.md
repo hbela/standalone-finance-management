@@ -92,14 +92,7 @@ Use invented data only, never a real account. Use plain account names such as "E
 | 5 | Debts | Follow loans and mortgages |
 | 6 | Settings, backup | Keep an encrypted backup |
 
-### Fix in the app before taking screenshots
-
-- [ ] **Wrong currency in the ledger.** The second amount on each transaction is always labelled EUR, even when the base currency is HUF, USD or GBP (`TransactionsScreen.tsx:271`).
-- [ ] **Setup:** the "Manual MVP" label.
-- [ ] **Dashboard and Ledger:** "SQLite" in the loading messages and the forecast note.
-- [ ] **Debts:** the "Add samples" button, which puts sample debts into real data.
-- [ ] **Settings:** "sandbox" in the bank connection messages, and "cloud sync", which does not exist.
-- [ ] **Icon:** the SFM letters sit above the centre in the app's own icons. The store icon above is centred, so the two differ.
+Take them from a build made after the 2027-01-01 currency, wording and icon fixes. Skip the Setup tab, which lists real bank names.
 
 ## Before submitting
 

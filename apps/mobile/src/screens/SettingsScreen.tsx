@@ -21,6 +21,7 @@ import {
   getTinkBridgeTokens,
   isTinkBridgeConfigured,
   refreshTinkBridgeTokens,
+  tinkBridgeConfig,
   type TinkBridgeTokens
 } from "../integrations/tinkBridge";
 import { syncTinkToSQLite, type TinkMobileSyncResult } from "../integrations/tinkMobileSync";
@@ -58,6 +59,17 @@ const localeForCountry: Record<Country, string> = {
   FR: "fr-FR"
 };
 
+const bankUnavailableMessage = "Bank connections are not available in this version of the app.";
+const connectPrompt = tinkBridgeConfig.testMode
+  ? "Connect a demo bank with made-up data through Tink. Access is stored only on this device."
+  : "Connect your bank through Tink. Access is stored only on this device.";
+
+function getMissingConfigMessage() {
+  return __DEV__
+    ? `Set ${getTinkBridgeMissingConfig().join(", ")} in .env.local.`
+    : bankUnavailableMessage;
+}
+
 export function SettingsScreen({
   bankConnectionReturn,
   colorTheme,
@@ -91,7 +103,7 @@ export function SettingsScreen({
     <Screen>
       {error ? <StateCard title="Settings action failed" detail={error} tone="error" /> : null}
 
-      <SectionTitle title="Settings" action={isPersisted ? "Cloud sync" : "Local"} />
+      <SectionTitle title="Settings" action="On this device" />
       <Card mode="contained" style={styles.card}>
         <Card.Content style={styles.content}>
           <View>
@@ -246,7 +258,7 @@ function AuthenticatedBankConnectionSection({
       <Card mode="contained" style={styles.card}>
         <Card.Content style={styles.content}>
           <List.Item
-            title="Tink bank aggregation"
+            title="Bank accounts through Tink"
             description={bankConnection.detail}
             left={(props) => <List.Icon {...props} icon={bankConnection.icon} />}
           />
@@ -255,7 +267,7 @@ function AuthenticatedBankConnectionSection({
               title="Reconnect required"
               detail={
                 bankConnection.reconnectReason ??
-                "Tink credentials need to be re-authorized to keep syncing."
+                "Sign in to your bank again to keep syncing."
               }
               tone="warning"
             />
@@ -316,7 +328,7 @@ function AuthenticatedBankConnectionSection({
               mode="outlined"
               onPress={() => bankConnection.refreshCredentials()}
             >
-              Refresh token
+              Renew access
             </Button>
             <Button
               disabled={bankConnection.isBusy}
@@ -349,11 +361,11 @@ function LocalBankConnectionSection() {
 
   return (
     <>
-      <SectionTitle title="Bank Connection" action="Local mode" />
+      <SectionTitle title="Bank Connection" />
       <Card mode="contained" style={styles.card}>
         <List.Item
-          title="Tink bank aggregation"
-          description="Bank connection is available when cloud sync is enabled."
+          title="Bank accounts through Tink"
+          description={bankUnavailableMessage}
           left={(props) => <List.Icon {...props} icon="bank-outline" />}
         />
       </Card>
@@ -413,12 +425,12 @@ function useBankConnection(
     mutationFn: syncTinkToSQLite,
     onSuccess: async (result) => {
       await queryClient.invalidateQueries({ queryKey: sqliteFinanceQueryKeys.root });
-      setStatusLabel("Synced to SQLite");
+      setStatusLabel("Synced");
       setDetail(formatMobileSyncResult(result));
     }
   });
   const [statusLabel, setStatusLabel] = useState("Ready");
-  const [detail, setDetail] = useState("Connect a sandbox bank through Tink. Tokens will be stored on this device.");
+  const [detail, setDetail] = useState(connectPrompt);
   const [action, setAction] = useState<BankAction>(null);
   const [error, setError] = useState<string | null>(null);
   const [isConnected, setIsConnected] = useState(false);
@@ -449,7 +461,7 @@ function useBankConnection(
     setNeedsReconnect(false);
     setReconnectReason(null);
     setIsConnected(Boolean(stored));
-    setStatusLabel(stored ? "Sandbox token stored" : "Ready");
+    setStatusLabel(stored ? "Connected" : "Ready");
 
     if (stored) {
       setError(null);
@@ -458,11 +470,11 @@ function useBankConnection(
     }
 
     if (!isConfigured) {
-      setDetail(`Set ${getTinkBridgeMissingConfig().join(", ")} in .env.local.`);
+      setDetail(getMissingConfigMessage());
       return;
     }
 
-    setDetail("Connect a sandbox bank through Tink. Tokens will be stored on this device.");
+    setDetail(connectPrompt);
   }, [isConfigured]);
 
   React.useEffect(() => {
@@ -480,17 +492,17 @@ function useBankConnection(
 
     if (bankConnectionReturn.status === "authorized") {
       setError(null);
-      setStatusLabel("Syncing to SQLite");
+      setStatusLabel("Syncing");
       setIsConnected(true);
       setDetail(
         bankConnectionReturn.source === "bridge"
-          ? "Tink sandbox authorization completed. Importing accounts and posted transactions now."
-          : "Tink authorization completed. Importing accounts and posted transactions now."
+          ? "Bank login completed. Importing accounts and posted transactions now."
+          : "Bank login completed. Importing accounts and posted transactions now."
       );
       void run("sync", async () => {
         await loadStatus();
         const result = await tinkSync.mutateAsync();
-        setStatusLabel("Synced to SQLite");
+        setStatusLabel("Synced");
         setDetail(formatMobileSyncResult(result));
       });
     } else {
@@ -508,7 +520,7 @@ function useBankConnection(
 
   return {
     action,
-    error: !isConfigured && isPersisted ? `Set ${getTinkBridgeMissingConfig().join(", ")} in .env.local.` : error,
+    error: !isConfigured && isPersisted ? getMissingConfigMessage() : error,
     icon: needsReconnect ? "bank-remove" : isConnected ? "bank-check" : "bank-outline",
     isBusy: action !== null,
     isConnected,
@@ -528,7 +540,7 @@ function useBankConnection(
     sync: () =>
       run("sync", async () => {
         const result = await tinkSync.mutateAsync();
-        setStatusLabel("Synced to SQLite");
+        setStatusLabel("Synced");
         setDetail(formatMobileSyncResult(result));
       }),
     disconnect: () =>
@@ -538,15 +550,15 @@ function useBankConnection(
         setIsConnected(false);
         setNeedsReconnect(false);
         setReconnectReason(null);
-        setStatusLabel("Disconnected locally");
-        setDetail("Stored Tink sandbox tokens were removed from this device.");
+        setStatusLabel("Disconnected");
+        setDetail("The saved bank login was removed from this device.");
       }),
     refreshCredentials: () =>
       run("refreshCredentials", async () => {
         const next = await refreshTinkBridgeTokens();
         setTokens(next);
         setIsConnected(true);
-        setStatusLabel("Token refreshed");
+        setStatusLabel("Access renewed");
         setDetail(formatTinkBridgeTokenDetail(next));
         const response: { method: "server_refresh" | "link"; url?: string; errorCode?: string } = {
           method: "server_refresh"
@@ -563,7 +575,7 @@ function useBankConnection(
           return;
         }
 
-        setStatusLabel("Token refreshed");
+        setStatusLabel("Access renewed");
         setDetail(
           formatTinkBridgeTokenDetail(next)
         );
@@ -592,8 +604,8 @@ function formatMobileSyncResult(result: TinkMobileSyncResult) {
   const skipReasonSummary = formatSkipReasons(result.transactions.skipReasons);
   return [
     `Sync complete ${new Date().toLocaleString()}.`,
-    `${result.accounts.importedCount} account${result.accounts.importedCount === 1 ? "" : "s"} written to SQLite (${result.accounts.fetchedCount} fetched, ${result.accounts.skippedCount} skipped).`,
-    `${result.transactions.importedCount} transaction${result.transactions.importedCount === 1 ? "" : "s"} written to SQLite (${result.transactions.fetchedCount} fetched, ${result.transactions.skippedCount} skipped).${skipReasonSummary}`
+    `${result.accounts.importedCount} account${result.accounts.importedCount === 1 ? "" : "s"} imported (${result.accounts.fetchedCount} fetched, ${result.accounts.skippedCount} skipped).`,
+    `${result.transactions.importedCount} transaction${result.transactions.importedCount === 1 ? "" : "s"} imported (${result.transactions.fetchedCount} fetched, ${result.transactions.skippedCount} skipped).${skipReasonSummary}`
   ].join(" ");
 }
 
@@ -607,18 +619,18 @@ function formatSkipReasons(skipReasons: Record<string, number>) {
 
 function formatTinkBridgeTokenChip(tokens: TinkBridgeTokens) {
   const receivedAt = new Date(tokens.receivedAt).toLocaleTimeString();
-  return tokens.refreshToken ? `Sandbox token stored ${receivedAt}` : `Access token stored ${receivedAt}`;
+  return `${tinkBridgeConfig.testMode ? "Demo bank access" : "Bank access"} renewed ${receivedAt}`;
 }
 
 function formatTinkBridgeTokenDetail(tokens: TinkBridgeTokens) {
   const receivedAt = new Date(tokens.receivedAt).toLocaleString();
   const expiry = tokens.expiresIn
-    ? ` Access token expires in about ${Math.round(tokens.expiresIn / 60)} minutes.`
+    ? ` It lasts about ${Math.round(tokens.expiresIn / 60)} minutes.`
     : "";
   const refresh = tokens.refreshToken
-    ? " Refresh is available through the Cloudflare bridge."
-    : " No refresh token was returned.";
-  return `Tink sandbox token stored on this device at ${receivedAt}.${expiry}${refresh}`;
+    ? " The app renews it for you."
+    : " You will need to sign in again after that.";
+  return `Bank access saved on this device at ${receivedAt}.${expiry}${refresh}`;
 }
 
 function getBankConnectionDetail(
@@ -627,11 +639,11 @@ function getBankConnectionDetail(
   isConfigured: boolean
 ) {
   if (!isPersisted) {
-    return "Bank connection is available when cloud sync is enabled.";
+    return bankUnavailableMessage;
   }
 
   if (!isConfigured) {
-    return `Set ${getTinkBridgeMissingConfig().join(", ")} to enable the Tink sandbox bridge.`;
+    return getMissingConfigMessage();
   }
 
   return detail;

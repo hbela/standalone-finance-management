@@ -146,7 +146,7 @@ PFM heuristics are pure modules — no Convex / Fastify / SQLite dependencies.
 
 ### Tests
 
-- Mobile tests are jest under `apps/mobile/src/**/*.test.{ts,tsx}`. Run with `npm run test -w @standalone-finance/mobile`. Current count: 169 passing across 22 suites.
+- Mobile tests are jest under `apps/mobile/src/**/*.test.{ts,tsx}`. Run with `npm run test -w @standalone-finance/mobile`. Current count: 173 passing across 23 suites.
 - Bridge tests are vitest under `apps/bridge/test/*.test.ts`, run with the Cloudflare Workers pool. Run with `npm run test -w @standalone-finance/bridge`. Current count: 53 across 6 suites.
 - Native modules are mocked in [apps/mobile/jest.setup.ts](apps/mobile/jest.setup.ts): `react-native-safe-area-context`, `expo-local-authentication`. Add new mocks here when a test imports a native-only module.
 
@@ -184,7 +184,7 @@ Set via `wrangler secret put` (or `.dev.vars` for `wrangler dev`):
 - Bridge CORS smoke: `curl --ssl-no-revoke -i "https://standalone-finance-bridge.hajzerbela.workers.dev/tink/data/v2/accounts"` should return `401 Unauthorized` with `access-control-allow-origin: *` (Windows curl needs `--ssl-no-revoke` because schannel can't always reach Cloudflare's CRL).
 - AASA smoke (after `link-site/` is deployed with an Apple Team ID): `curl --ssl-no-revoke -i "https://finance.appointer.hu/.well-known/apple-app-site-association"` returns JSON with the `appIDs` array `["<TEAM_ID>.com.elyscom.standalonefinancemanagement"]`. Apple's CDN caches AASA aggressively; expect up to ~24 h before a fresh deploy is visible to a clean iOS install.
 - Asset Links smoke: `curl --ssl-no-revoke -i "https://finance.appointer.hu/.well-known/assetlinks.json"` returns the SHA-256 fingerprint array. Verify with `adb shell pm get-app-links com.elyscom.standalonefinancemanagement` on an installed dev build.
-- End-to-end on a phone: connect → sync → confirm dashboard cards populate; leave idle past 119 minutes → bring app back → confirm the chip in Settings shows a fresh "Sandbox token stored <time>" (verifies the M5.4 scheduler).
+- End-to-end on a phone: connect → sync → confirm dashboard cards populate; leave idle past 119 minutes → bring app back → confirm the chip in Settings shows a fresh "Demo bank access renewed <time>" (verifies the M5.4 scheduler).
 
 ## Operating notes
 

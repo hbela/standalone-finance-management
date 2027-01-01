@@ -1,6 +1,12 @@
 import type { Account, Transaction } from "../data/types";
 import { buildStaticSnapshot } from "../services/fxRates";
-import { getAccountBalanceReconciliations, getCurrencyExposure, getDashboardSummary } from "./finance";
+import {
+  getAccountBalanceReconciliations,
+  getConvertedAmount,
+  getCurrencyExposure,
+  getDashboardSummary,
+  sumMonthlyAverages
+} from "./finance";
 
 const eurSnapshot = buildStaticSnapshot("EUR", 0);
 const hufSnapshot = buildStaticSnapshot("HUF", 0);
@@ -163,5 +169,26 @@ describe("finance data quality", () => {
     ]);
     // 1001 HUF / 393.7 HUF-per-EUR ≈ 2.5425.
     expect(exposure[1]?.baseAmount).toBeCloseTo(1001 / eurSnapshot.rates.HUF, 4);
+  });
+});
+
+describe("amounts shown in the base currency", () => {
+  test("converts the stored EUR amount to the base currency", () => {
+    const transaction = { currency: "GBP" as const, baseCurrencyAmount: -10 };
+    expect(getConvertedAmount(transaction, hufSnapshot)).toBeCloseTo(-3937, 4);
+    expect(getConvertedAmount(transaction, eurSnapshot)).toBe(-10);
+  });
+
+  test("adds no converted amount when the transaction is already in the base currency", () => {
+    expect(getConvertedAmount({ currency: "HUF", baseCurrencyAmount: -10 }, hufSnapshot)).toBeNull();
+  });
+
+  test("converts each monthly average before adding them up", () => {
+    const rows = [
+      { monthlyAverage: 100, currency: "EUR" },
+      { monthlyAverage: 39370, currency: "HUF" }
+    ];
+    expect(sumMonthlyAverages(rows, eurSnapshot)).toBeCloseTo(200, 4);
+    expect(sumMonthlyAverages(rows, hufSnapshot)).toBeCloseTo(78740, 2);
   });
 });

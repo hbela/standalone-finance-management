@@ -86,7 +86,7 @@ export function OnboardingScreen() {
         </Card.Content>
       </Card>
 
-      <SectionTitle title="Local Bank" action="Manual MVP" />
+      <SectionTitle title="Local Bank" />
       <Card mode="contained" style={styles.card}>
         {availableBanks.map((bank, index) => (
           <View key={bank.id}>
